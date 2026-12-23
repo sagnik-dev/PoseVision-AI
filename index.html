@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#080c14">
+    <meta name="description" content="PoseVision AI — private, real-time human pose tracking and movement analysis in your browser.">
+    <title>PoseVision AI — Movement Lab</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+    <link rel="stylesheet" href="./css/responsive.css">
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#overview" aria-label="PoseVision AI home">
+          <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
+          <span class="brand-name">posevision<span>AI</span></span>
+        </a>
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <a class="nav-link active" href="#overview"><span class="nav-icon">⌂</span>Overview</a>
+          <a class="nav-link" href="#movement"><span class="nav-icon">◎</span>Movement lab</a>
+          <a class="nav-link" href="#analytics"><span class="nav-icon">⌁</span>Analytics</a>
+        </nav>
+        <div class="sidebar-label tools-label">TOOLS</div>
+        <nav class="side-nav" aria-label="Tools">
+          <a class="nav-link" href="#exercise"><span class="nav-icon">↗</span>Exercise coach</a>
+          <a class="nav-link" href="#settings"><span class="nav-icon">⚙</span>Settings</a>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="privacy-card">
+            <div class="privacy-icon">◈</div>
+            <div><strong>Private by design</strong><p>Video stays on this device.</p></div>
+            <span class="privacy-dot"></span>
+          </div>
+          <div class="sidebar-version">POSEVISION <span>v1.0.0</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <button class="mobile-menu icon-button" id="menuButton" aria-label="Toggle navigation">☰</button>
+          <div class="breadcrumb"><span>WORKSPACE</span><b>/</b> Movement lab</div>
+          <div class="topbar-right">
+            <div class="system-status"><i id="systemDot"></i><span id="systemStatus">SYSTEM READY</span></div>
+            <button class="icon-button settings-shortcut" id="settingsShortcut" title="Open settings" aria-label="Open settings">⚙</button>
+            <div class="avatar">PV</div>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> COMPUTER VISION STUDIO</div>
+            <h1>Movement <span>Lab</span></h1>
+            <p class="page-subtitle">Real-time pose intelligence. Processed entirely in your browser.</p>
+          </div>
+          <div class="heading-actions">
+            <span class="model-badge"><i></i><span id="modelBadgeText">MODEL STANDBY</span></span>
+            <button class="button button-quiet" id="exportButton">↓ <span>Export data</span></button>
+          </div>
+        </section>
+
+        <section class="metric-row" aria-label="Live system metrics">
+          <article class="metric-card"><div class="metric-top"><span>LIVE FPS</span><span class="metric-icon cyan">◉</span></div><div class="metric-value" id="fpsValue">—<small> fps</small></div><div class="metric-foot"><span class="metric-live"></span> Real-time throughput</div></article>
+          <article class="metric-card"><div class="metric-top"><span>INFERENCE</span><span class="metric-icon purple">◷</span></div><div class="metric-value" id="latencyValue">—<small> ms</small></div><div class="metric-foot">Per-frame model latency</div></article>
+          <article class="metric-card"><div class="metric-top"><span>LANDMARKS</span><span class="metric-icon blue">✣</span></div><div class="metric-value" id="landmarkValue">0<small> / 33</small></div><div class="metric-foot" id="peopleFoot">No person detected</div></article>
+          <article class="metric-card"><div class="metric-top"><span>CONFIDENCE</span><span class="metric-icon green">◈</span></div><div class="metric-value" id="confidenceValue">—<small> %</small></div><div class="metric-foot">Mean visible landmark score</div></article>
+        </section>
+
+        <section class="workspace-grid" id="movement">
+          <article class="panel camera-panel">
+            <div class="panel-header camera-header">
+              <div><div class="panel-title">Live capture <span class="live-pill" id="cameraPill"><i></i> STANDBY</span></div><div class="panel-caption" id="cameraCaption">Camera is off — start a session to begin</div></div>
+              <div class="capture-actions"><button class="icon-button" id="mirrorButton" title="Toggle mirror" aria-label="Toggle mirror">◧</button><button class="icon-button" id="fullscreenButton" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button></div>
+            </div>
+            <div class="camera-stage" id="cameraStage">
+              <video id="cameraVideo" playsinline muted></video>
+              <canvas id="poseCanvas"></canvas>
+              <div class="three-stage" id="threeStage" hidden></div>
+              <div class="camera-overlay">
+                <span class="overlay-chip" id="resolutionChip">NO CAMERA</span>
+                <div class="camera-overlay-actions">
+                  <span class="overlay-chip"><i class="record-dot"></i><span id="clockDisplay">00:00</span></span>
+                  <button class="fullscreen-camera-switch" id="fullscreenSwitchCameraButton" type="button" title="Switch front/rear camera" aria-label="Switch front/rear camera">⇄ <span>Switch camera</span></button>
+                </div>
+              </div>
+              <div class="camera-placeholder" id="cameraPlaceholder">
+                <div class="placeholder-target"><span></span><i></i></div>
+                <h3>Ready when you are</h3>
+                <p>Enable your camera to get real-time pose tracking.</p>
+                <button class="button button-primary" id="enableCameraButton"><span>◎</span> Enable camera</button>
+                <div class="privacy-note">⌑ &nbsp; Video is processed locally and never uploaded</div>
+              </div>
+              <div class="camera-error" id="cameraError" hidden role="alert"></div>
+              <div class="camera-corners"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="camera-controls">
+              <div class="control-group">
+                <label class="sr-only" for="cameraSelect">Camera</label><select id="cameraSelect" aria-label="Camera"><option value="">Select camera</option></select>
+                <label class="sr-only" for="resolutionSelect">Resolution</label><select id="resolutionSelect" aria-label="Resolution"><option value="640x480">SD · 640 × 480</option><option value="1280x720" selected>HD · 1280 × 720</option><option value="1920x1080">Full HD · 1920 × 1080</option></select>
+                <button class="icon-button" id="switchCameraButton" title="Switch camera" aria-label="Switch camera">⇄</button>
+                <button class="icon-button" id="view3dButton" title="Switch to 3D skeleton" aria-label="Switch to 3D skeleton">3D</button>
+              </div>
+              <button class="button button-primary start-button" id="startButton"><span>▶</span> Start tracking</button>
+              <button class="button button-stop" id="stopButton" hidden><span>■</span> Stop</button>
+            </div>
+          </article>
+
+          <div class="right-column">
+            <article class="panel angles-panel">
+              <div class="panel-header"><div><div class="panel-title">Joint angles <span class="subtle-count">°</span></div><div class="panel-caption">Live biomechanical analysis</div></div><span class="panel-more">•••</span></div>
+              <div class="angle-list" id="angleList"></div>
+              <div class="symmetry-box"><div><span class="symmetry-label">LEFT / RIGHT SYMMETRY</span><strong id="symmetryValue">—</strong></div><div class="symmetry-meter"><span id="symmetryMeter"></span></div><span class="symmetry-state" id="symmetryState">WAITING</span></div>
+              <div class="posture-line"><span class="status-spark">✦</span><span id="postureFeedback">Stand in view to begin posture analysis</span></div>
+            </article>
+
+            <article class="panel exercise-panel" id="exercise">
+              <div class="panel-header"><div><div class="panel-title">Exercise coach</div><div class="panel-caption">Movement phase detection</div></div><span class="coach-indicator"><i></i> LIVE</span></div>
+              <label class="sr-only" for="exerciseSelect">Exercise</label>
+              <select class="exercise-select" id="exerciseSelect">
+                <option value="squat">Squat</option><option value="pushup">Push-up</option><option value="plank">Plank</option><option value="curl">Bicep curl</option>
+              </select>
+              <div class="exercise-readout"><div><span class="readout-label">REPS</span><strong id="repCount">0</strong><small id="repUnit">completed</small></div><div class="phase-readout"><span class="readout-label">CURRENT PHASE</span><strong id="exercisePhase">Waiting</strong></div></div>
+              <div class="exercise-progress"><span id="exerciseProgress"></span></div>
+              <div class="coach-feedback" id="exerciseFeedback"><span>✦</span><span>Select an exercise and start tracking for live guidance.</span></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="lower-grid" id="analytics">
+          <article class="panel chart-panel">
+            <div class="panel-header"><div><div class="panel-title">Performance telemetry</div><div class="panel-caption">Real-time inference &amp; confidence · last 60 seconds</div></div><div class="chart-legend"><span><i class="legend-cyan"></i> FPS</span><span><i class="legend-purple"></i> Confidence</span></div></div>
+            <div class="chart-wrap"><canvas id="performanceChart" aria-label="Performance telemetry chart"></canvas></div>
+          </article>
+          <article class="panel session-panel">
+            <div class="panel-header"><div><div class="panel-title">Session overview</div><div class="panel-caption">Current training session</div></div><button class="text-button" id="sessionButton">Start session</button></div>
+            <div class="session-time"><span class="session-clock-icon">◷</span><strong id="sessionTimer">00:00</strong><span>SESSION DURATION</span></div>
+            <div class="session-stats"><div><span>AVG. FPS</span><strong id="averageFps">—</strong></div><div><span>MAX. FPS</span><strong id="maximumFps">—</strong></div><div><span>REPS</span><strong id="sessionReps">0</strong></div></div>
+            <div class="session-actions"><span class="session-status"><i id="sessionDot"></i><span id="sessionStatus">No active session</span></span><button class="icon-button" id="clearSessionButton" title="Clear session statistics" aria-label="Clear session statistics">↻</button></div>
+          </article>
+        </section>
+
+        <section class="panel visualization-panel">
+          <div class="panel-header"><div><div class="panel-title">Visualization controls</div><div class="panel-caption">Customize your live skeletal overlay</div></div><button class="text-button" id="resetVisualButton">Reset</button></div>
+          <div class="visual-controls">
+            <label class="toggle-control"><span><b>Landmarks</b><small>Show keypoints</small></span><input id="showLandmarks" type="checkbox" checked><i></i></label>
+            <label class="toggle-control"><span><b>Connections</b><small>Show skeleton</small></span><input id="showConnections" type="checkbox" checked><i></i></label>
+            <label class="toggle-control"><span><b>Labels</b><small>Show landmark names</small></span><input id="showLabels" type="checkbox"><i></i></label>
+            <label class="range-control"><span><b>Confidence threshold</b><small id="thresholdValue">0.50</small></span><input id="confidenceThreshold" type="range" min="0.1" max="0.9" step="0.05" value="0.5"></label>
+            <label class="range-control"><span><b>Joint size</b><small id="jointSizeValue">4 px</small></span><input id="jointSize" type="range" min="2" max="9" step="1" value="4"></label>
+            <label class="range-control"><span><b>Line thickness</b><small id="lineWidthValue">2 px</small></span><input id="lineWidth" type="range" min="1" max="6" step="0.5" value="2"></label>
+            <label class="color-control"><span><b>Skeleton color</b><small>Overlay accent</small></span><input id="skeletonColor" type="color" value="#47e9e3" aria-label="Skeleton color"></label>
+            <label class="range-control"><span><b>Transparency</b><small id="opacityValue">90%</small></span><input id="skeletonOpacity" type="range" min="20" max="100" step="5" value="90"></label>
+          </div>
+        </section>
+
+        <section class="panel settings-panel" id="settings">
+          <div class="panel-header"><div><div class="panel-title">Model &amp; privacy settings</div><div class="panel-caption">Configure local inference and rendering behavior</div></div><button class="text-button" id="resetSettingsButton">Reset defaults</button></div>
+          <div class="settings-grid">
+            <label class="setting-item"><span><b>Detection confidence</b><small>Minimum confidence to detect a person</small></span><input id="detectionConfidence" type="range" min="0.1" max="0.9" step="0.05" value="0.5"><output for="detectionConfidence">0.50</output></label>
+            <label class="setting-item"><span><b>Tracking confidence</b><small>Minimum confidence to keep tracking</small></span><input id="trackingConfidence" type="range" min="0.1" max="0.9" step="0.05" value="0.5"><output for="trackingConfidence">0.50</output></label>
+            <label class="setting-item"><span><b>Model quality</b><small>Higher accuracy requires more compute</small></span><select id="modelQuality"><option value="lite">Lite · fastest</option><option value="full" selected>Full · balanced</option><option value="heavy">Heavy · highest accuracy</option></select></label>
+            <label class="setting-item"><span><b>People to detect</b><small>Pose Landmarker supports multi-person poses</small></span><select id="peopleCount"><option value="1" selected>1 person</option><option value="2">Up to 2 people</option><option value="4">Up to 4 people</option></select></label>
+            <label class="setting-item privacy-setting"><span><b>Camera privacy</b><small>Frames are analyzed locally; no video is saved or sent.</small></span><span class="privacy-on">LOCAL ONLY <i></i></span></label>
+          </div>
+        </section>
+        <footer class="footer"><span>POSEVISION AI <b>·</b> BROWSER-BASED MOVEMENT INTELLIGENCE</span><span>Privacy-first by design <i>◈</i></span></footer>
+      </main>
+    </div>
+  </body>
+</html>
